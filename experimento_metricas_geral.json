@@ -207,5 +207,37 @@
             "Respostas_Sem_Topico_Valido": 113,
             "Respostas_Sem_Conteudo": 0
         }
+    },
+    {
+        "dataset": "BILLS",
+        "modelo": "UnB-Qwen/qwen3-8-27b",
+        "base_url": "https://ia-router.unb.br/",
+        "timestamp": "2026-11-27 02:46:10",
+        "modo_teste": false,
+        "amostra_geracao": 1000,
+        "amostra_atribuicao": 15242,
+        "parametros_llm": {
+            "max_tokens": 300,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "auto_correction_limit": 10,
+            "min_doc_frequency_bills": 10,
+            "min_doc_frequency_wiki": 5,
+            "max_words_per_doc": 250,
+            "estrategia_thinking": "extra_body"
+        },
+        "metricas": {
+            "NMI": 0.4023008037836341,
+            "ARI": 0.29177618506835123,
+            "HMP": 0.5279848304408344,
+            "Purity": 0.5121530083676451,
+            "Inverse_Purity": 0.544826670208527,
+            "Amostras_Validadas": 15058,
+            "Topicos_Disponiveis": 16,
+            "Topicos_Utilizados": 16,
+            "Topicos_Ground_Truth": 21,
+            "Respostas_Sem_Topico_Valido": 184,
+            "Respostas_Sem_Conteudo": 0
+        }
     }
 ]
