@@ -111,5 +111,67 @@
             "Respostas_Sem_Topico_Valido": 184,
             "Respostas_Sem_Conteudo": 0
         }
+    },
+    {
+        "dataset": "BILLS",
+        "modelo": "gpt-6-luna",
+        "api_origem": "openai_oficial",
+        "timestamp": "2026-12-04 12:25:58",
+        "modo_teste": true,
+        "amostra_geracao": 10,
+        "amostra_atribuicao": 10,
+        "parametros_llm": {
+            "max_tokens": 300,
+            "temperature": 1,
+            "top_p": null,
+            "auto_correction_limit": 10,
+            "min_doc_frequency_bills": 10,
+            "min_doc_frequency_wiki": 5,
+            "max_words_per_doc": 250
+        },
+        "metricas": {
+            "NMI": 0.6954615267631535,
+            "ARI": -0.07427055702917772,
+            "HMP": 0.6153846153846154,
+            "Purity": 0.5,
+            "Inverse_Purity": 0.8,
+            "Amostras_Validadas": 10,
+            "Topicos_Disponiveis": 8,
+            "Topicos_Utilizados": 5,
+            "Topicos_Ground_Truth": 8,
+            "Respostas_Sem_Topico_Valido": 0,
+            "Respostas_Sem_Conteudo": 0
+        }
+    },
+    {
+        "dataset": "WIKI",
+        "modelo": "gpt-6-luna",
+        "api_origem": "openai_oficial",
+        "timestamp": "2026-12-04 12:27:46",
+        "modo_teste": true,
+        "amostra_geracao": 10,
+        "amostra_atribuicao": 10,
+        "parametros_llm": {
+            "max_tokens": 300,
+            "temperature": 1,
+            "top_p": null,
+            "auto_correction_limit": 10,
+            "min_doc_frequency_bills": 10,
+            "min_doc_frequency_wiki": 5,
+            "max_words_per_doc": 250
+        },
+        "metricas": {
+            "NMI": 0.8722165935233486,
+            "ARI": 0.46153846153846156,
+            "HMP": 0.8333333333333333,
+            "Purity": 0.7142857142857143,
+            "Inverse_Purity": 1.0,
+            "Amostras_Validadas": 7,
+            "Topicos_Disponiveis": 9,
+            "Topicos_Utilizados": 4,
+            "Topicos_Ground_Truth": 6,
+            "Respostas_Sem_Topico_Valido": 3,
+            "Respostas_Sem_Conteudo": 0
+        }
     }
 ]
