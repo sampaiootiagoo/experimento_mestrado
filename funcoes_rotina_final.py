@@ -1,3 +1,6 @@
+import warnings
+warnings.filterwarnings("ignore", message=r".*Can't initialize NVML.*")
+
 import os
 import json
 import re
@@ -83,7 +86,7 @@ def silenciar_saida_detalhada():
 # ==============================================================================
 
 # 🛑 IMPORTANTE: Mude para False quando for rodar o experimento oficial na madrugada!
-MODO_TESTE = False
+MODO_TESTE = True
 # Parâmetros oficiais do artigo TopicGPT para salvar no Log
 HIPERPARAMETROS = {
     "max_tokens": 300,
