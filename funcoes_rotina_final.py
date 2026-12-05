@@ -7,6 +7,7 @@ warnings.filterwarnings("ignore", category=FutureWarning, module=r"google\.gener
 warnings.filterwarnings("ignore", category=FutureWarning, module=r"topicgpt_python.*")
 warnings.filterwarnings("ignore", category=FutureWarning, message=r".*google\.generativeai.*")
 warnings.filterwarnings("ignore", category=FutureWarning, message=r".*non-supported Python version.*")
+warnings.filterwarnings("ignore", message=r".*Can't initialize NVML.*")
 
 import os
 import json
