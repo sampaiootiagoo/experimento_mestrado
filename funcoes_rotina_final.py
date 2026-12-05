@@ -99,7 +99,7 @@ def silenciar_saida_detalhada(ativo=True):
 # ==============================================================================
 
 # Mude para False após validar o modo teste e conferir o custo estimado na OpenAI
-MODO_TESTE = True
+MODO_TESTE = False
 
 # Configurações da API oficial da OpenAI
 ARQUIVO_ENV = "env.env"
