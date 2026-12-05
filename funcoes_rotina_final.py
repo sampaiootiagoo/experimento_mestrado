@@ -88,12 +88,15 @@ def silenciar_saida_detalhada(ativo=True):
 # ==============================================================================
 
 # Mude para False após validar o teste de 10 documentos
-MODO_TESTE = True
+MODO_TESTE = False
 
 # Configurações do Ollama local
 OLLAMA_HOST = "127.0.0.1"
 OLLAMA_PORT = "11434"
 MODELO_LLM = "qwen3.5:9b"
+ATIVAR_REASONING = False
+MAX_TOKENS_REASONING = 2048  # Folga para o raciocínio + resposta final (~300 tokens)
+REASONING_EFFORT = None      # None usa o padrão do modelo; opcionalmente teste "low", "medium" ou "high"
 
 # Parâmetros oficiais do experimento para salvar no Log
 HIPERPARAMETROS = {
@@ -108,22 +111,60 @@ HIPERPARAMETROS = {
 
 
 class ConfiguradorOllama:
-    @staticmethod
-    def _ajustar_kwargs(kwargs):
-        # Converte top_p <= 0 em 1.0 para compatibilidade com a rota /v1 do Ollama
+    _estrategia_thinking = "padrao"
+    _min_max_tokens_thinking = MAX_TOKENS_REASONING
+    _reasoning_effort = REASONING_EFFORT
+
+    @classmethod
+    def _ajustar_kwargs(cls, kwargs):
+        # 1. Converte top_p <= 0 em 1.0 para compatibilidade com a rota /v1 do Ollama
         if "top_p" in kwargs and kwargs["top_p"] is not None and kwargs["top_p"] <= 0:
             kwargs["top_p"] = 1.0
+
+        # 2. Aplica a estratégia de thinking selecionada
+        if cls._estrategia_thinking == "reasoning_ativo":
+            atual = kwargs.get("max_tokens")
+            if atual is None or atual < cls._min_max_tokens_thinking:
+                kwargs["max_tokens"] = cls._min_max_tokens_thinking
+
+            if cls._reasoning_effort:
+                extra_body = dict(kwargs.get("extra_body") or {})
+                extra_body["reasoning_effort"] = cls._reasoning_effort
+                kwargs["extra_body"] = extra_body
+
+        elif cls._estrategia_thinking == "reasoning_effort_none":
+            extra_body = dict(kwargs.get("extra_body") or {})
+            extra_body["reasoning_effort"] = "none"
+            kwargs["extra_body"] = extra_body
+
+        elif cls._estrategia_thinking == "no_think":
+            msgs = kwargs.get("messages")
+            if isinstance(msgs, list) and msgs:
+                novas_msgs = [dict(m) for m in msgs]
+                for i in range(len(novas_msgs) - 1, -1, -1):
+                    if (
+                        novas_msgs[i].get("role") == "user"
+                        and isinstance(novas_msgs[i].get("content"), str)
+                    ):
+                        if "/no_think" not in novas_msgs[i]["content"]:
+                            novas_msgs[i]["content"] = (
+                                novas_msgs[i]["content"].rstrip() + "\n/no_think"
+                            )
+                        break
+                kwargs["messages"] = novas_msgs
+
         return kwargs
 
     @staticmethod
-    def _limpar_markdown_topicos(texto):
+    def _limpar_texto_resposta(texto):
         """
-        Remove formatação Markdown comum do Gemma 2 (ex.: '**[1] Topic**: ...'
-        ou '* [1] Topic: ...') que faz o parser rígido do topicgpt_python
-        descartar tópicos válidos.
+        Remove eventuais blocos <think>...</think> e formatação Markdown
+        (ex.: '**[1] Topic**: ...' ou '* [1] Topic: ...') que fazem o parser
+        rígido do topicgpt_python descartar tópicos válidos.
         """
         if not isinstance(texto, str):
             return ""
+        texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.DOTALL)
         linhas_limpas = []
         for linha in texto.splitlines():
             s = linha.strip()
@@ -142,17 +183,28 @@ class ConfiguradorOllama:
                 for choice in response.choices:
                     msg = getattr(choice, "message", None)
                     if msg is not None and isinstance(getattr(msg, "content", None), str):
-                        msg.content = cls._limpar_markdown_topicos(msg.content)
+                        msg.content = cls._limpar_texto_resposta(msg.content)
         except Exception:
             pass
         return response
+
+    @staticmethod
+    def _extrair_reasoning(msg):
+        extra = getattr(msg, "model_extra", None) or {}
+        return (
+            getattr(msg, "reasoning", None)
+            or getattr(msg, "reasoning_content", None)
+            or extra.get("reasoning")
+            or extra.get("reasoning_content")
+        )
 
     @classmethod
     def aplicar_patch_openai(cls):
         """
         Intercepta as chamadas internas do topicgpt_python ao SDK da OpenAI:
         - ajusta top_p <= 0 para 1.0;
-        - remove Markdown residual do Gemma 2 nas respostas.
+        - controla o reasoning e o limite de max_tokens;
+        - remove blocos <think> e Markdown residual nas respostas.
         """
         from openai.resources.chat.completions import Completions, AsyncCompletions
 
@@ -188,7 +240,7 @@ class ConfiguradorOllama:
         os.environ["OPENAI_API_KEY"] = "ollama-key-falsa"
 
         cls.aplicar_patch_openai()
-        print(f"Ambiente configurado! topicgpt_python apontará para: {base_url} (patch Ollama/Gemma2 ativo)")
+        print(f"Ambiente configurado! topicgpt_python apontará para: {base_url} (patch Ollama ativo)")
         return base_url
 
     @classmethod
@@ -222,7 +274,6 @@ class ConfiguradorOllama:
             ) from erro
 
         if modelos_instalados and model_name not in modelos_instalados:
-            # Aceita correspondência exata ou sem sufixo ':latest'
             nomes_base = {m.split(":")[0]: m for m in modelos_instalados}
             if model_name not in nomes_base:
                 raise RuntimeError(
@@ -233,20 +284,77 @@ class ConfiguradorOllama:
 
         print(f"Testando endpoint OpenAI-compatível ({base_url}) com '{model_name}'...")
         client = openai.OpenAI(api_key="ollama-key-falsa", base_url=base_url)
-        response = client.chat.completions.create(
-            model=model_name,
-            messages=[{"role": "user", "content": "Responda apenas 'OK'."}],
-            temperature=0.0,
-            top_p=0.0,  # Testado de propósito para validar o patch
-            max_tokens=32,
-        )
-        conteudo = response.choices[0].message.content
-        if not isinstance(conteudo, str) or not conteudo.strip():
-            raise RuntimeError(
-                f"O modelo '{model_name}' respondeu vazio na rota {base_url}."
+
+        if ATIVAR_REASONING:
+            cls._estrategia_thinking = "reasoning_ativo"
+            cls._min_max_tokens_thinking = MAX_TOKENS_REASONING
+            cls._reasoning_effort = REASONING_EFFORT
+
+            response = client.chat.completions.create(
+                model=model_name,
+                messages=[{"role": "user", "content": "Responda apenas 'OK'."}],
+                temperature=0.0,
+                top_p=0.0,
+                max_tokens=32,  # Será elevado pelo patch para MAX_TOKENS_REASONING
             )
-        print(f"Conexão validada com sucesso! Resposta: {conteudo.strip()!r}")
-        return conteudo.strip()
+            choice = response.choices[0]
+            msg = choice.message
+            conteudo = msg.content
+            reasoning = cls._extrair_reasoning(msg)
+
+            if not isinstance(conteudo, str) or not conteudo.strip():
+                raise RuntimeError(
+                    f"Com reasoning ativo (max_tokens={MAX_TOKENS_REASONING}), o modelo retornou "
+                    f"content vazio (finish_reason={choice.finish_reason}, "
+                    f"reasoning_presente={bool(reasoning)}). Tente aumentar MAX_TOKENS_REASONING para 4096."
+                )
+
+            HIPERPARAMETROS["reasoning_ativo"] = True
+            HIPERPARAMETROS["reasoning_effort"] = REASONING_EFFORT or "default"
+            HIPERPARAMETROS["max_tokens"] = MAX_TOKENS_REASONING
+            print(
+                f"Conexão validada com REASONING ATIVO! "
+                f"(max_tokens={MAX_TOKENS_REASONING}, reasoning_presente={bool(reasoning)}, "
+                f"finish_reason={choice.finish_reason}) | Resposta: {conteudo.strip()!r}"
+            )
+            return conteudo.strip()
+
+        # Fluxo sem reasoning (caso ATIVAR_REASONING = False)
+        estrategias = [
+            ("padrao", "sem ajuste de thinking"),
+            ("reasoning_effort_none", "desabilitar thinking via reasoning_effort='none'"),
+            ("no_think", "desabilitar thinking via sufixo /no_think"),
+        ]
+
+        for estrategia, descricao in estrategias:
+            cls._estrategia_thinking = estrategia
+            try:
+                response = client.chat.completions.create(
+                    model=model_name,
+                    messages=[{"role": "user", "content": "Responda apenas 'OK'."}],
+                    temperature=0.0,
+                    top_p=0.0,
+                    max_tokens=32,
+                )
+                choice = response.choices[0]
+                msg = choice.message
+                conteudo = msg.content
+                reasoning = cls._extrair_reasoning(msg)
+
+                if isinstance(conteudo, str) and conteudo.strip() and not reasoning:
+                    HIPERPARAMETROS["reasoning_ativo"] = False
+                    HIPERPARAMETROS["estrategia_thinking"] = estrategia
+                    print(
+                        f"Conexão validada sem reasoning! Estratégia ativa: '{estrategia}' "
+                        f"({descricao}) | Resposta: {conteudo.strip()!r}"
+                    )
+                    return conteudo.strip()
+            except Exception as erro:
+                print(f" -> Estratégia '{estrategia}' falhou ({type(erro).__name__}: {erro}).")
+
+        raise RuntimeError(
+            f"O modelo '{model_name}' não respondeu sem reasoning na rota {base_url}."
+        )
 
 
 class PreparadorDatasets:

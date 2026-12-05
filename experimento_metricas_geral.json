@@ -111,5 +111,135 @@
             "Respostas_Sem_Topico_Valido": 184,
             "Respostas_Sem_Conteudo": 0
         }
+    },
+    {
+        "dataset": "BILLS",
+        "modelo": "qwen3.5:9b",
+        "api_origem": "ollama_local",
+        "timestamp": "2026-12-05 13:42:12",
+        "modo_teste": true,
+        "amostra_geracao": 10,
+        "amostra_atribuicao": 10,
+        "parametros_llm": {
+            "max_tokens": 300,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "auto_correction_limit": 10,
+            "min_doc_frequency_bills": 10,
+            "min_doc_frequency_wiki": 5,
+            "max_words_per_doc": 250,
+            "estrategia_thinking": "reasoning_effort_none"
+        },
+        "metricas": {
+            "NMI": 0.6905673128342226,
+            "ARI": 0.1,
+            "HMP": 0.6428571428571429,
+            "Purity": 0.5,
+            "Inverse_Purity": 0.9,
+            "Amostras_Validadas": 10,
+            "Topicos_Disponiveis": 5,
+            "Topicos_Utilizados": 4,
+            "Topicos_Ground_Truth": 8,
+            "Respostas_Sem_Topico_Valido": 0,
+            "Respostas_Sem_Conteudo": 0
+        }
+    },
+    {
+        "dataset": "WIKI",
+        "modelo": "qwen3.5:9b",
+        "api_origem": "ollama_local",
+        "timestamp": "2026-12-05 13:43:39",
+        "modo_teste": true,
+        "amostra_geracao": 10,
+        "amostra_atribuicao": 10,
+        "parametros_llm": {
+            "max_tokens": 300,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "auto_correction_limit": 10,
+            "min_doc_frequency_bills": 10,
+            "min_doc_frequency_wiki": 5,
+            "max_words_per_doc": 250,
+            "estrategia_thinking": "reasoning_effort_none"
+        },
+        "metricas": {
+            "NMI": 0.5672285056726037,
+            "ARI": 0.09274193548387097,
+            "HMP": 0.6666666666666666,
+            "Purity": 0.5,
+            "Inverse_Purity": 1.0,
+            "Amostras_Validadas": 10,
+            "Topicos_Disponiveis": 4,
+            "Topicos_Utilizados": 3,
+            "Topicos_Ground_Truth": 8,
+            "Respostas_Sem_Topico_Valido": 0,
+            "Respostas_Sem_Conteudo": 0
+        }
+    },
+    {
+        "dataset": "BILLS",
+        "modelo": "qwen3.5:9b",
+        "api_origem": "ollama_local",
+        "timestamp": "2026-12-05 13:52:29",
+        "modo_teste": true,
+        "amostra_geracao": 10,
+        "amostra_atribuicao": 10,
+        "parametros_llm": {
+            "max_tokens": 300,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "auto_correction_limit": 10,
+            "min_doc_frequency_bills": 10,
+            "min_doc_frequency_wiki": 5,
+            "max_words_per_doc": 250,
+            "reasoning_ativo": false,
+            "estrategia_thinking": "reasoning_effort_none"
+        },
+        "metricas": {
+            "NMI": 0.6905673128342226,
+            "ARI": 0.1,
+            "HMP": 0.6428571428571429,
+            "Purity": 0.5,
+            "Inverse_Purity": 0.9,
+            "Amostras_Validadas": 10,
+            "Topicos_Disponiveis": 5,
+            "Topicos_Utilizados": 4,
+            "Topicos_Ground_Truth": 8,
+            "Respostas_Sem_Topico_Valido": 0,
+            "Respostas_Sem_Conteudo": 0
+        }
+    },
+    {
+        "dataset": "WIKI",
+        "modelo": "qwen3.5:9b",
+        "api_origem": "ollama_local",
+        "timestamp": "2026-12-05 13:53:56",
+        "modo_teste": true,
+        "amostra_geracao": 10,
+        "amostra_atribuicao": 10,
+        "parametros_llm": {
+            "max_tokens": 300,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "auto_correction_limit": 10,
+            "min_doc_frequency_bills": 10,
+            "min_doc_frequency_wiki": 5,
+            "max_words_per_doc": 250,
+            "reasoning_ativo": false,
+            "estrategia_thinking": "reasoning_effort_none"
+        },
+        "metricas": {
+            "NMI": 0.5672285056726037,
+            "ARI": 0.09274193548387097,
+            "HMP": 0.6666666666666666,
+            "Purity": 0.5,
+            "Inverse_Purity": 1.0,
+            "Amostras_Validadas": 10,
+            "Topicos_Disponiveis": 4,
+            "Topicos_Utilizados": 3,
+            "Topicos_Ground_Truth": 8,
+            "Respostas_Sem_Topico_Valido": 0,
+            "Respostas_Sem_Conteudo": 0
+        }
     }
 ]
